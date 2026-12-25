@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Na piwo — Paweł, Marcin i Artur. Wybierz termin: 25 grudnia, 26 grudnia lub inny.">
+<title>Na piwo — Paweł · Marcin · Artur | Brew</title>
+<style>
+  :root{
+    --dark:#1d1308; --dark2:#2a1c0e; --amber:#e09a2b; --amber2:#c97b1e;
+    --copper:#b0622a; --cream:#f6ecd7; --paper:#fdf8ec; --ink:#241708;
+    --muted:#8a7a63; --line:#e0d2b2; --red:#9b3a22;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--cream);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.5}
+  a{color:inherit}
+  .wrap{width:min(820px,92%);margin-inline:auto}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+
+  /* ── Top bar ── */
+  header{background:var(--dark);color:var(--cream);border-bottom:4px solid var(--amber)}
+  .nav{display:flex;justify-content:space-between;align-items:center;padding:16px 0;font-size:.82rem;letter-spacing:.14em;text-transform:uppercase}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--amber)}
+  .brand .cap{width:34px;height:34px;border-radius:50%;background:var(--amber);color:var(--dark);display:grid;place-items:center;font-size:16px;border:2px dashed rgba(29,19,8,.45);outline:2px solid var(--amber);outline-offset:2px}
+  .nav .meta{color:#c9b48a}
+  .nav a{text-decoration:none;color:var(--cream);border:1px solid #6b532f;padding:7px 14px;border-radius:999px}
+  .nav a:hover{background:var(--amber);color:var(--dark);border-color:var(--amber)}
+
+  /* ── Hero / beer label ── */
+  .hero{background:radial-gradient(700px 340px at 50% -10%,#4a3312 0%,transparent 60%),linear-gradient(var(--dark2),var(--dark));padding:72px 0 64px;text-align:center;color:var(--cream)}
+  .label-card{
+    max-width:640px;margin-inline:auto;padding:44px 28px 36px;background:var(--paper);color:var(--ink);
+    border:1.5px solid var(--amber2);outline:1.5px solid var(--amber2);outline-offset:7px;
+    box-shadow:0 24px 50px rgba(0,0,0,.45);
+  }
+  .label-card .est{font-size:.72rem;letter-spacing:.34em;text-transform:uppercase;color:var(--copper);margin:0}
+  .label-card .rule{display:flex;align-items:center;gap:12px;justify-content:center;margin:16px auto 4px;color:var(--amber2)}
+  .label-card .rule::before,.label-card .rule::after{content:"";height:1px;width:72px;background:var(--amber2)}
+  .label-card h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(3rem,10vw,5rem);line-height:.95;margin:10px 0 6px;letter-spacing:-.01em}
+  .label-card h1 em{font-style:normal;color:var(--amber2)}
+  .label-card .names{font-family:Georgia,serif;font-size:1.15rem;letter-spacing:.08em;margin:10px 0 0}
+  .label-card p.sub{color:var(--muted);max-width:40ch;margin:14px auto 0;font-size:.98rem}
+  .batch{display:flex;justify-content:center;gap:0;margin-top:24px;border-top:1px dashed var(--line);padding-top:0;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .batch span{padding:12px 18px}
+  .batch span+span{border-left:1px dashed var(--line)}
+  .batch b{display:block;color:var(--ink);font-size:.82rem;margin-top:2px;letter-spacing:.04em}
+
+  /* ── Sections ── */
+  section{padding:64px 0}
+  .kicker{font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:var(--copper);text-align:center;margin:0 0 6px}
+  h2{font-family:Georgia,serif;font-size:clamp(1.7rem,5vw,2.3rem);text-align:center;margin:0 0 8px}
+  .lede{text-align:center;color:var(--muted);max-width:48ch;margin:0 auto 34px}
+
+  /* Tap list */
+  .taps{border:1.5px solid var(--dark);background:var(--paper);box-shadow:8px 8px 0 var(--dark)}
+  .tap{display:flex;align-items:center;gap:18px;width:100%;padding:20px 22px;background:none;border:0;border-bottom:1px dashed var(--line);font:inherit;text-align:left;cursor:pointer;color:var(--ink);transition:background .15s}
+  .tap:last-child{border-bottom:0}
+  .tap:hover{background:#faf0d8}
+  .tap .no{font-family:ui-monospace,monospace;font-size:.75rem;color:var(--amber2);border:1.5px solid var(--amber2);border-radius:50%;width:34px;height:34px;display:grid;place-items:center;flex:0 0 34px;font-weight:700}
+  .tap .day{font-family:Georgia,serif;font-size:1.45rem;font-weight:700;min-width:165px}
+  .tap .note{color:var(--muted);font-size:.92rem;flex:1}
+  .tap .check{width:22px;height:22px;border-radius:50%;border:2px solid #cfc09c;display:grid;place-items:center;color:#fff;font-size:12px;flex:0 0 22px}
+  .tap.selected{background:#f7ead0}
+  .tap.selected .no{background:var(--amber2);border-color:var(--amber2);color:#fff}
+  .tap.selected .check{background:var(--dark);border-color:var(--dark)}
+  .tap.selected .check::after{content:"✓"}
+  .tap:focus-visible{outline:3px solid rgba(201,123,30,.55);outline-offset:-3px}
+
+  /* Form — order ticket */
+  form{border:1.5px solid var(--dark);background:var(--paper);box-shadow:8px 8px 0 var(--amber2);padding:34px 30px 30px;position:relative}
+  form::before{content:"";position:absolute;top:10px;left:10px;right:10px;border-top:1px dashed var(--line)}
+  .field{margin-bottom:24px}
+  label{display:block;font-size:.78rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}
+  label .opt{font-weight:400;color:var(--muted);letter-spacing:0;text-transform:none}
+  input,select,textarea{width:100%;padding:10px 2px;font:inherit;color:var(--ink);background:transparent;border:0;border-bottom:1.5px solid #d8c9a3;border-radius:0}
+  textarea{border:1.5px solid #d8c9a3;padding:12px;min-height:92px;resize:vertical;background:#fffdf6}
+  input:focus,select:focus,textarea:focus{outline:none;border-bottom-color:var(--amber2)}
+  textarea:focus{border-color:var(--amber2)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+  .error{display:none;font-size:.82rem;color:var(--red);margin-top:6px;font-weight:600}
+  .field.invalid input{border-bottom-color:var(--red)}
+  .field.invalid .error{display:block}
+  #custom-wrap{display:none}
+  #custom-wrap.show{display:block}
+  button.submit{width:100%;padding:16px;border:2px solid var(--dark);border-radius:4px;cursor:pointer;background:var(--dark);color:var(--cream);font:inherit;font-weight:700;letter-spacing:.06em;font-size:1rem;box-shadow:0 5px 0 var(--amber2);transition:.15s}
+  button.submit:hover{background:var(--dark2);transform:translateY(2px);box-shadow:0 3px 0 var(--amber2)}
+  .success{display:none;text-align:center;padding:26px 0 4px}
+  .success.show{display:block}
+  .success .mug{font-size:2.6rem}
+  .success h3{font-family:Georgia,serif;font-size:1.9rem;margin:10px 0 8px}
+  .success p{color:var(--muted);margin:0 auto;max-width:44ch}
+  .success button{margin-top:20px;padding:11px 22px;border:1.5px solid var(--dark);border-radius:4px;background:none;font:inherit;font-weight:700;cursor:pointer}
+  .success button:hover{background:var(--dark);color:var(--cream)}
+
+  footer{background:var(--dark);color:#c9b48a;padding:34px 0 42px;text-align:center;font-size:.82rem;letter-spacing:.1em;text-transform:uppercase;border-top:4px solid var(--amber)}
+  footer strong{color:var(--amber);font-family:Georgia,serif;font-size:1.05rem;letter-spacing:.04em;text-transform:none;display:block;margin-bottom:8px}
+
+  @media(max-width:620px){
+    .row{grid-template-columns:1fr;gap:0}
+    .tap .day{min-width:auto;font-size:1.2rem}
+    .tap .note{display:none}
+    .nav .meta{display:none}
+    form{padding:28px 20px 24px}
+    .batch span{padding:10px 12px}
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav mono">
+      <span class="brand"><span class="cap">🍺</span> Brew</span>
+      <span class="meta">Paweł · Marcin · Artur</span>
+      <a href="#zapisy">Zapisy ↓</a>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="wrap">
+      <div class="label-card">
+        <p class="est mono">★ Craft Spotkanie ★</p>
+        <div class="rule">🌾</div>
+        <h1>Na <em>piwo</em>.</h1>
+        <p class="names">Paweł &nbsp;·&nbsp; Marcin &nbsp;·&nbsp; Artur</p>
+        <p class="sub">Trzech kumpli, jeden stół i zimne piwo. Wybierz termin, potwierdź obecność i przyjdź.</p>
+        <div class="batch mono">
+          <span>Warka<b>świąteczna</b></span>
+          <span>Skład<b>3 osoby</b></span>
+          <span>Termin<b>do wyboru</b></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <section>
+      <p class="kicker mono">— Z kranu —</p>
+      <h2>Wybierz termin</h2>
+      <p class="lede">Jak na tablicy w browarze — trzy pozycje, jedna do wybrania. Kliknij swoją.</p>
+
+      <div class="taps" role="radiogroup" aria-label="Termin spotkania">
+        <button type="button" class="tap selected" data-value="25 grudnia" role="radio" aria-checked="true">
+          <span class="no">01</span><span class="day">25 grudnia</span><span class="note">Pierwszy dzień świąt — po kolacji jak znalazł</span><span class="check"></span>
+        </button>
+        <button type="button" class="tap" data-value="26 grudnia" role="radio" aria-checked="false">
+          <span class="no">02</span><span class="day">26 grudnia</span><span class="note">Drugi dzień świąt — spokojniej, więcej czasu</span><span class="check"></span>
+        </button>
+        <button type="button" class="tap" data-value="inny termin" role="radio" aria-checked="false">
+          <span class="no">03</span><span class="day">Inny termin</span><span class="note">Własna propozycja — ustalimy przy barze</span><span class="check"></span>
+        </button>
+      </div>
+    </section>
+
+    <section id="zapisy" style="padding-top:0">
+      <p class="kicker mono">— Zamówienie —</p>
+      <h2>Kto się stawia?</h2>
+      <p class="lede">Paweł, Marcin czy Artur — zaznacz siebie i termin, resztę dopisze życie.</p>
+
+      <form id="form" novalidate>
+        <div id="fields">
+          <div class="row">
+            <div class="field">
+              <label for="who">Kto potwierdza?</label>
+              <select id="who" name="who">
+                <option>Paweł</option>
+                <option>Marcin</option>
+                <option selected>Artur</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="termin">Termin</label>
+              <select id="termin" name="termin">
+                <option value="25 grudnia" selected>25 grudnia</option>
+                <option value="26 grudnia">26 grudnia</option>
+                <option value="inny termin">Inny termin</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field" id="custom-wrap">
+            <label for="custom-date">Proponowana data</label>
+            <input id="custom-date" type="date">
+            <p class="error">Wybierz datę.</p>
+          </div>
+
+          <div class="field">
+            <label for="place">Miejsce <span class="opt">— opcjonalnie</span></label>
+            <input id="place" type="text" placeholder="np. ulubiony pub, u Marcina, na mieście…">
+          </div>
+
+          <div class="field">
+            <label for="message">Wiadomość <span class="opt">— opcjonalnie</span></label>
+            <textarea id="message" placeholder="Np. mogę od 18:00 · stawiam pierwszą kolejkę · biorę orzeszki…"></textarea>
+          </div>
+
+          <button class="submit" type="submit">🍺 Stawiam się na piwo</button>
+        </div>
+
+        <div class="success" id="success" role="status">
+          <div class="mug">🍺</div>
+          <h3>Zamówienie przyjęte!</h3>
+          <p id="summary"></p>
+          <button type="button" id="again">Zmień odpowiedź</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap mono">
+      <strong>Paweł · Marcin · Artur</strong>
+      Na piwo — 25 grudnia / 26 grudnia / inny termin
+    </div>
+  </footer>
+
+<script>
+  const taps = document.querySelectorAll('.tap');
+  const select = document.getElementById('termin');
+  const customWrap = document.getElementById('custom-wrap');
+  const customDate = document.getElementById('custom-date');
+  const form = document.getElementById('form');
+
+  function sync(value){
+    select.value = value;
+    taps.forEach(t => {
+      const on = t.dataset.value === value;
+      t.classList.toggle('selected', on);
+      t.setAttribute('aria-checked', on);
+    });
+    const custom = value === 'inny termin';
+    customWrap.classList.toggle('show', custom);
+    customDate.required = custom;
+  }
+  taps.forEach(t => t.addEventListener('click', () => sync(t.dataset.value)));
+  select.addEventListener('change', () => sync(select.value));
+  sync(select.value);
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const bad = select.value === 'inny termin' && !customDate.value;
+    customWrap.classList.toggle('invalid', bad);
+    if(bad){ customDate.focus(); return; }
+
+    const who = document.getElementById('who').value;
+    let term = select.value;
+    if(term === 'inny termin'){
+      term = new Date(customDate.value + 'T00:00:00')
+        .toLocaleDateString('pl-PL', {day:'numeric', month:'long', year:'numeric'});
+    }
+    const place = document.getElementById('place').value.trim();
+    document.getElementById('summary').textContent =
+      who + ' stawia się na piwo: ' + term + (place ? ' · ' + place : '') + '. Do zobaczenia!';
+    document.getElementById('fields').style.display = 'none';
+    document.getElementById('success').classList.add('show');
+  });
+
+  document.getElementById('again').addEventListener('click', () => {
+    form.reset(); sync('25 grudnia');
+    customWrap.classList.remove('invalid');
+    document.getElementById('success').classList.remove('show');
+    document.getElementById('fields').style.display = '';
+  });
+</script>
+</body>
+</html>
